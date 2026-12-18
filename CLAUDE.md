@@ -24,6 +24,14 @@ by number when a decision governs the change.
   (scripts/dco-check.sh). PRs are written for a public reader.
 - Comments are for what the code cannot say. Plain ASCII, no em
   dashes, no emoji.
+- Find the root cause; never tune past a symptom (osvbng's CLAUDE.md,
+  rule 14). A timer, a retry, a wider tolerance or a sleep is never
+  the answer to behaviour that is not understood: when something is
+  slow, flaps or passes only some of the time, find the event that
+  caused it from timestamped evidence of the component that did it,
+  down to the line of code or the protocol rule, and remove that
+  cause. An unstable test is a defect report about the product until
+  proven otherwise. What is not yet understood is said so.
 
 ## Build
 
