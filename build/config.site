@@ -1,0 +1,10 @@
+# Copyright 2026 The osvbng Authors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# FRR's configure options osvbng needs beyond FRR's own packaging,
+# read by autoconf before it parses the command line (CONFIG_SITE), so
+# debian/rules stays FRR's. One line per option, each with its reason.
+
+# A kernel route's realm is read as its route tag, so the RADIUS tag of
+# a subscriber route reaches "match tag" (osvbng ADR 0118).
+enable_realms=yes
