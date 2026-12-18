@@ -1,0 +1,27 @@
+# Copyright 2026 The osvbng Authors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Headers, patch headers, style and sign-off only, on the project's own
+# runner. FRR is built on the build host, never here.
+
+name: ci
+on:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: [self-hosted, vbng-ci]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: make check
+      # Every commit of a pull request is signed off (the Developer
+      # Certificate of Origin, the project's contribution rule).
+      - name: DCO sign-off
+        if: github.event_name == 'pull_request'
+        run: scripts/dco-check.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
