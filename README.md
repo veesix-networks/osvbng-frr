@@ -32,7 +32,8 @@ Upstream-Status: submitted | merged-in-<version> | local-only
 ```
 
 - Upstream first: a patch FRR can take goes to FRR; local-only needs a
-  stated reason. The queue is empty today.
+  stated reason. One patch today: watchfrr restarts a daemon at its death
+  and not at its next poll (osvbng ADR 0140).
 - `make frr-build`: the release build. A builder image with FRR's
   build dependencies at the pinned tag, persistent source and ccache
   volumes, the tree cleaned, the queue applied, `dpkg-buildpackage`,
