@@ -1,0 +1,45 @@
+Problem: a daemon that dies is seen down at once and restarted only at watchfrr's next poll, up to 5 seconds and a tenth later, during which its protocol does not run.
+Upstream: not submitted yet; written to be offered, it changes no option and no default
+Upstream-Status: local-only
+
+daemon_down() arms the wakeup_down timer (gs.period, option -i, 5 s by
+default) when the socket cannot be connected again, and only
+wakeup_down() calls try_restart(). A closed connection followed by a
+refused one is already the proof that the daemon has exited, so the
+restart is tried there and then. What holds a restart back stays: the
+retry interval of a daemon that keeps dying (min_restart_interval), a
+job of the daemon's own still running, and a global restart, whose own
+stops are the closed connections seen meanwhile.
+
+diff --git a/watchfrr/watchfrr.c b/watchfrr/watchfrr.c
+index 6fcdd85..64fef03 100644
+--- a/watchfrr/watchfrr.c
++++ b/watchfrr/watchfrr.c
+@@ -605,6 +605,8 @@ static void daemon_restarting_operational(struct event *event)
+ 
+ static void daemon_down(struct daemon *dmn, const char *why)
+ {
++	bool was_up = IS_UP(dmn);
++
+ 	if (dmn->ignore_timeout)
+ 		return;
+ 
+@@ -623,8 +625,17 @@ static void daemon_down(struct daemon *dmn, const char *why)
+ 	event_cancel(&dmn->t_read);
+ 	event_cancel(&dmn->t_write);
+ 	event_cancel(&dmn->t_wakeup);
+-	if (try_connect(dmn) < 0)
++	if (try_connect(dmn) < 0) {
+ 		SET_WAKEUP_DOWN(dmn);
++		/* The daemon closed its connection and nothing listens on its
++		 * socket: it has exited, and waiting for the next poll would
++		 * only leave it dead for up to a period. A restart that is
++		 * already running, this daemon's or the global one, is what
++		 * took it down.
++		 */
++		if (was_up && !gs.restart.pid)
++			try_restart(dmn);
++	}
+ 
+ 	systemd_send_status("FRR partially operational");
+ 	phase_check();
